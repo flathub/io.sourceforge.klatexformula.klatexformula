@@ -1,11 +1,11 @@
 app-id: io.sourceforge.klatexformula.klatexformula
 
 runtime: org.kde.Platform
-runtime-version: '5.15-24.08'
+runtime-version: '5.15-25.08'
 sdk: org.kde.Sdk
 
 base: com.riverbankcomputing.PyQt.BaseApp
-base-version: '5.15-24.08'
+base-version: '5.15-25.08'
 cleanup-commands:
   - /app/cleanup-BaseApp.sh
 build-options:
@@ -22,12 +22,16 @@ finish-args:
   - --socket=wayland
   - --env=PATH=/app/bin:/app/texlive/bin/x86_64-linux:/app/texlive/bin/aarch64-linux:/usr/bin:/bin
 
+cleanup:
+  - /share/doc
+  - /share/man
+
 add-extensions:
   org.freedesktop.Sdk.Extension.texlive:
     directory: texlive
     subdirectories: true
     autodelete: true
-    version: '24.08'
+    version: '25.08'
     no-autodownload: true
 
 modules:
@@ -39,22 +43,21 @@ modules:
   - name: ghostscript
     sources:
       - type: archive
-        url: https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10051/ghostscript-10.05.1.tar.gz
-        sha256: 121861b6d29b2461dec6575c9f3cab665b810bd408d4ec02c86719fa708b0a49
+        url: https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10070/ghostscript-10.07.0.tar.gz
+        sha256: ed6ea62022e3f4d5a6569b6efc9361b63a6d118bfcad8f0beb897c37885b5cad
 
   - name: klatexformula
     buildsystem: cmake-ninja
     config-opts:
       - -DKLF_INSTALL_DESKTOP_ICON=io.sourceforge.klatexformula.klatexformula
+    post-install:
+      - install -Dm0644 src/klatexformula.svg $FLATPAK_DEST/share/icons/hicolor/scalable/apps/$FLATPAK_ID.svg
     sources:
       - type: archive
         url: http://downloads.sourceforge.net/project/klatexformula/klatexformula/klatexformula-4.1.0/klatexformula-4.1.0.tar.gz
         sha256: 7af0999eeee38176ea34f9f96b358e43e343c73edf6f56143f18794303ca8702
       - type: patch
-        path: patches/Add-AppStream-upstream-metadata.patch
-      - type: patch
-        path: patches/applied-suggested-patch-fixes-53.patch
-      - type: patch
-        path: patches/Compatibility-with-CMake-4.patch
-    post-install:
-      - install -Dm0644 src/klatexformula.svg $FLATPAK_DEST/share/icons/hicolor/scalable/apps/$FLATPAK_ID.svg
+        paths:
+          - patches/Add-AppStream-upstream-metadata.patch
+          - patches/applied-suggested-patch-fixes-53.patch
+          - patches/Compatibility-with-CMake-4.patch
